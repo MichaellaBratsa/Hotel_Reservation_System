@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -16,7 +18,10 @@ public class Person {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long roleId;
+    @ManyToOne
+    @JoinColumn(name = "role_id")
+    private Role roleId;
+
     private String username;
     private String password;
     private String firstname;
@@ -24,7 +29,7 @@ public class Person {
     private String city;
     private Date dateOfBirth;
 
-    public Person(Long roleId, String username, String password, String firstname, String lastname, String city,
+    public Person(Role roleId, String username, String password, String firstname, String lastname, String city,
             Date dateOfBirth) {
         this.roleId = roleId;
         this.username = username;
@@ -43,7 +48,7 @@ public class Person {
         return this.id;
     }
 
-    public Long getRoleId() {
+    public Role getRoleId() {
         return this.roleId;
     }
 
@@ -72,7 +77,7 @@ public class Person {
     }
 
     // Setter methods
-    public void setRoleId(Long newRoleId) {
+    public void setRoleId(Role newRoleId) {
         this.roleId = newRoleId;
     }
 
@@ -102,7 +107,7 @@ public class Person {
 
     @Override
     public String toString() {
-        return "Person [id=" + this.id + ", roleId=" + this.roleId + ", username=" + this.username + ", password="
+        return "Person [id=" + this.id + ", roleId=" + this.roleId.toString() + ", username=" + this.username + ", password="
                 + this.password + ", firstname=" + this.firstname + ", lastname=" + this.lastname + ", city="
                 + this.city + ", date of birth=" + this.dateOfBirth.toString() + "]";
     }
