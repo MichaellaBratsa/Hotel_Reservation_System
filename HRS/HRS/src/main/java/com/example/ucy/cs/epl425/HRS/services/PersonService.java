@@ -1,6 +1,6 @@
 package com.example.ucy.cs.epl425.HRS.services;
 
-import java.util.ArrayList;
+// import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,13 +12,11 @@ import com.example.ucy.cs.epl425.HRS.repositories.PersonRepository;
 @Service
 public class PersonService {
 
-    @Autowired PersonRepository personRepository;
+    @Autowired
+    PersonRepository personRepository;
 
     public List<Person> getAllPersons() {
-        List<Person> persons = new ArrayList<Person>();
-        
-        this.personRepository.findAll().forEach(persons::add);
-        return persons;
+        return personRepository.findAll();
     }
 
 }
