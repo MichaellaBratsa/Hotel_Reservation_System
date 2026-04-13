@@ -8,13 +8,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
+import com.example.ucy.cs.epl425.HRS.entities.Role;
 import com.example.ucy.cs.epl425.HRS.repositories.PersonRepository;
+import com.example.ucy.cs.epl425.HRS.repositories.RoleRepository;
 
 @Service
 public class PersonService {
 
     @Autowired
     PersonRepository personRepository;
+    @Autowired
+    RoleRepository roleRepository;
 
     public List<Person> getAllPersons() {
         return personRepository.findAll();
@@ -32,4 +36,38 @@ public class PersonService {
         this.personRepository.deleteById(id);
     }
 
+    public Person createPerson(Person person, Long rid) {
+
+        Role role = roleRepository.findById(rid)
+                .orElseThrow(() -> new RuntimeException("Role not found"));
+
+        person.setRoleId(role);
+
+        return personRepository.save(person);
+    }
+
+    public Person savePerson(Person person) {
+        return this.personRepository.save(person);
+    }
+
+    public Person updatePersonRole(Long id, Long rid, Person personDetails) {
+
+    Person person = personRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Person not found"));
+
+    Role role = roleRepository.findById(rid)
+            .orElseThrow(() -> new RuntimeException("Role not found"));
+
+    // update role
+    person.setRoleId(role);
+
+    person.setUsername(personDetails.getUsername());
+    person.setPassword(personDetails.getPassword());
+    person.setFirstname(personDetails.getFirstname());
+    person.setLastname(personDetails.getLastname());
+    person.setCity(personDetails.getCity());
+    person.setDate(personDetails.getDateOfBirth());
+
+    return personRepository.save(person);
+}
 }
