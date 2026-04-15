@@ -24,6 +24,7 @@ public class PersonController {
 
     @Autowired
     PersonService personService;
+    @Autowired
     RoleService roleService;
 
     @GetMapping("/persons")
@@ -74,7 +75,7 @@ public class PersonController {
             }
 
             for (Person p : persons) {
-                Long id = p.getId();
+                long id = p.getId();
                 personService.deletePersonById(id);
             }
 

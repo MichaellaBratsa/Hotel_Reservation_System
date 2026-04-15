@@ -32,7 +32,7 @@ public class PersonService {
             return null;
     }
 
-    public void deletePersonById(Long id) {
+    public void deletePersonById(long id) {
         this.personRepository.deleteById(id);
     }
 

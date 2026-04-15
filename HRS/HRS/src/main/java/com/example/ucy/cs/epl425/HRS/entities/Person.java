@@ -16,7 +16,7 @@ public class Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
     @ManyToOne
     @JoinColumn(name = "role_id")
@@ -44,7 +44,7 @@ public class Person {
     }
 
     // Getter methods
-    public Long getId() {
+    public int getId() {
         return this.id;
     }
 
