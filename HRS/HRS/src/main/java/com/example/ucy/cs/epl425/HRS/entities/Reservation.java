@@ -75,4 +75,5 @@ public class Reservation {
     public void setValid(boolean valid) {
         this.valid = valid;
     }
+
 }

@@ -1,5 +1,8 @@
 package com.example.ucy.cs.epl425.HRS.services;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.example.ucy.cs.epl425.HRS.entities.Person;
@@ -24,6 +27,35 @@ public class ReservationService {
         reservation.setPersonId(pid);
 
         return reservationRepository.save(reservation);
+    }
+
+    public Reservation getReservationById(Long id) {
+        Optional<Reservation> reservation = this.reservationRepository.findById(id);
+        if (reservation.isPresent())
+            return reservation.get();
+        else
+            return null;
+    }
+
+    public Reservation updateReservation(Long id, Reservation reservationDetails) {
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reservation not found"));
+
+        reservation.setStartDate(reservationDetails.getStartDate());
+        reservation.setEndDate(reservationDetails.getEndDate());
+        reservation.setValid(reservationDetails.isValid());
+        
+
+        return reservationRepository.save(reservation);
+    }
+
+    public void deleteReservationById(long id) {
+        this.reservationRepository.deleteById(id);
+    }
+
+    public List<Reservation> getAllReservations() {
+        return reservationRepository.findAll();
     }
 
 }

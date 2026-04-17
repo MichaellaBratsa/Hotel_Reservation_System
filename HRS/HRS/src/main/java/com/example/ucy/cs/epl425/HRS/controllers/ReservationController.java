@@ -5,12 +5,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.ucy.cs.epl425.HRS.entities.Person;
 import com.example.ucy.cs.epl425.HRS.entities.Reservation;
 import com.example.ucy.cs.epl425.HRS.services.ReservationService;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api")
@@ -20,13 +26,46 @@ public class ReservationController {
     ReservationService reservationService;
 
     @PostMapping("/reservations/persons/{pid}")
-    // Προσοχή: Το κάναμε ResponseEntity<?> για να μπορεί να επιστρέψει το κείμενο του λάθους!
     public ResponseEntity<?> createReservation(@PathVariable Long pid, @RequestBody Reservation reservation) {
         try {
             Reservation saved = reservationService.createReservation(reservation, pid);
             return new ResponseEntity<>(saved, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity<>("Wrong " + e.getMessage() + " | Reason: " + e.getCause(), HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>("Wrong " + e.getMessage() + " | Reason: " + e.getCause(),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @GetMapping("/reservations/{id}")
+    public ResponseEntity<Reservation> getReservationById(@PathVariable("id") long id) {
+        Reservation reservation = reservationService.getReservationById(id);
+        if (reservation != null) {
+            return new ResponseEntity<>(reservation, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping("/reservations/{id}")
+    public ResponseEntity<Reservation> updateReservation(@PathVariable Long id,
+            @RequestBody Reservation reservationDetails) {
+        try {
+            Reservation reservationUpdate = reservationService.updateReservation(id, reservationDetails);
+            return new ResponseEntity<>(reservationUpdate, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @DeleteMapping("/reservations/{id}")
+    public ResponseEntity<Object> deleteReservationById(@PathVariable("id") long id) {
+        Reservation reservation = reservationService.getReservationById(id);
+
+        if (reservation != null) {
+            reservationService.deleteReservationById(id);
+            return new ResponseEntity<>("Reservation with ID " + id + " deleted successfully!", HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 }
