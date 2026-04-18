@@ -24,7 +24,7 @@ public class ReservationService {
         Person person = personRepository.findById(pid)
                 .orElseThrow(() -> new RuntimeException("Person not found"));
 
-        reservation.setPersonId(pid);
+        reservation.setPerson(person);
 
         return reservationRepository.save(reservation);
     }
