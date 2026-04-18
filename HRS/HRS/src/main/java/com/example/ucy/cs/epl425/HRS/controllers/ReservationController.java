@@ -1,5 +1,7 @@
 package com.example.ucy.cs.epl425.HRS.controllers;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,21 @@ public class ReservationController {
 
     @Autowired
     ReservationService reservationService;
+
+    @GetMapping("/reservations")
+    public ResponseEntity<List<Reservation>> getAllReservations() {
+        try {
+            List<Reservation> reservations;
+
+            reservations = reservationService.getAllReservations();
+            if (reservations.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            }
+            return ResponseEntity.status(HttpStatus.OK).body(reservations);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @PostMapping("/reservations/persons/{pid}")
     public ResponseEntity<?> createReservation(@PathVariable Long pid, @RequestBody Reservation reservation) {
@@ -67,5 +84,26 @@ public class ReservationController {
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
+    }
+
+    @DeleteMapping("/reservations")
+    public ResponseEntity<Object> deleteAllReservations() {
+    try {
+    List<Reservation> reservations;
+
+    reservations = reservationService.getAllReservations();
+    if (reservations.isEmpty()) {
+    return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    for (Reservation r : reservations) {
+    long id = r.getReservationId();
+    reservationService.deleteReservationById(id);
+    }
+
+    } catch (Exception e) {
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    }
+    return ResponseEntity.status(HttpStatus.OK).body("All persons deletedsuccessfully!");
     }
 }
