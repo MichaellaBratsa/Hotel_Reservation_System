@@ -9,6 +9,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -19,19 +21,20 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "person_id")
-    private long personId;
-    
+    @ManyToOne
+    @JoinColumn(name = "person_id")
+    private Person person;
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date startDate;
-    
+
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date endDate;
 
     private boolean valid;
 
-    public Reservation(long personId, Date startDate, Date endDate, boolean valid) {
-        this.personId = personId;
+    public Reservation(Person person, Date startDate, Date endDate, boolean valid) {
+        this.person = person;
         this.startDate = startDate;
         this.endDate = endDate;
         this.valid = valid;
@@ -44,8 +47,8 @@ public class Reservation {
         return this.id;
     }
 
-    public long getPersonId() {
-        return this.personId;
+    public Person getPerson(){
+        return person;
     }
 
     public Date getStartDate() {
@@ -60,8 +63,8 @@ public class Reservation {
         return this.valid;
     }
 
-    public void setPersonId(long personId) {
-        this.personId = personId;
+    public void setPerson(Person person){
+        this.person = person;
     }
 
     public void setStartDate(Date date) {

@@ -21,9 +21,11 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/persons").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/persons/**").permitAll()
-                        .requestMatchers(HttpMethod.DELETE, "/persons/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/persons/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/reservations/**").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/persons/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/persons/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/reservations/**").permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()));
