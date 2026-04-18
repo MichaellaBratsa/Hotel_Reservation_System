@@ -41,7 +41,7 @@ public class PersonService {
         Role role = roleRepository.findById(rid)
                 .orElseThrow(() -> new RuntimeException("Role not found"));
 
-        person.setRoleId(role);
+        person.setRole(role);
 
         return personRepository.save(person);
     }
@@ -59,7 +59,7 @@ public class PersonService {
             .orElseThrow(() -> new RuntimeException("Role not found"));
 
     // update role
-    person.setRoleId(role);
+    person.setRole(role);
 
     person.setUsername(personDetails.getUsername());
     person.setPassword(personDetails.getPassword());

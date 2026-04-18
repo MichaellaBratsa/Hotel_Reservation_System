@@ -18,11 +18,11 @@ public class Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "role_id")
-    private Role roleId;
+    private Role role;
 
     private String username;
     private String password;
@@ -30,13 +30,12 @@ public class Person {
     private String lastname;
     private String city;
 
-    
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date dateOfBirth;
 
-    public Person(Role roleId, String username, String password, String firstname, String lastname, String city,
+    public Person(Role role, String username, String password, String firstname, String lastname, String city,
             Date dateOfBirth) {
-        this.roleId = roleId;
+        this.role = role;
         this.username = username;
         this.password = password;
         this.firstname = firstname;
@@ -49,12 +48,12 @@ public class Person {
     }
 
     // Getter methods
-    public int getId() {
+    public Long getId() {
         return this.id;
     }
 
-    public Role getRoleId() {
-        return this.roleId;
+    public Role getRole() {
+        return this.role;
     }
 
     public String getUsername() {
@@ -82,8 +81,8 @@ public class Person {
     }
 
     // Setter methods
-    public void setRoleId(Role newRoleId) {
-        this.roleId = newRoleId;
+    public void setRole(Role newRoleId) {
+        this.role = newRoleId;
     }
 
     public void setUsername(String newUsername) {
@@ -112,7 +111,8 @@ public class Person {
 
     @Override
     public String toString() {
-        return "Person [id=" + this.id + ", roleId=" + this.roleId.toString() + ", username=" + this.username + ", password="
+        return "Person [id=" + this.id + ", role=" + this.role.toString() + ", username=" + this.username
+                + ", password="
                 + this.password + ", firstname=" + this.firstname + ", lastname=" + this.lastname + ", city="
                 + this.city + ", date of birth=" + this.dateOfBirth.toString() + "]";
     }
