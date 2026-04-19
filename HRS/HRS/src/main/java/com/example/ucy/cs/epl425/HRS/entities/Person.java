@@ -3,6 +3,7 @@ package com.example.ucy.cs.epl425.HRS.entities;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,6 +26,8 @@ public class Person {
     private Role role;
 
     private String username;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String firstname;
     private String lastname;
@@ -105,7 +108,7 @@ public class Person {
         this.city = newCity;
     }
 
-    public void setDate(Date newDateOfBirth) {
+    public void setDateOfBirth(Date newDateOfBirth) {
         this.dateOfBirth = newDateOfBirth;
     }
 

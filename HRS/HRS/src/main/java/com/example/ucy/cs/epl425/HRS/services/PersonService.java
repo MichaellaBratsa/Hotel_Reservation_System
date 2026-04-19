@@ -5,6 +5,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
@@ -52,22 +56,48 @@ public class PersonService {
 
     public Person updatePersonRole(Long id, Long rid, Person personDetails) {
 
-    Person person = personRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Person not found"));
+        Person person = personRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Person not found"));
 
-    Role role = roleRepository.findById(rid)
-            .orElseThrow(() -> new RuntimeException("Role not found"));
+        Role role = roleRepository.findById(rid)
+                .orElseThrow(() -> new RuntimeException("Role not found"));
 
-    // update role
-    person.setRole(role);
+        // update role
+        person.setRole(role);
 
-    person.setUsername(personDetails.getUsername());
-    person.setPassword(personDetails.getPassword());
-    person.setFirstname(personDetails.getFirstname());
-    person.setLastname(personDetails.getLastname());
-    person.setCity(personDetails.getCity());
-    person.setDate(personDetails.getDateOfBirth());
+        person.setUsername(personDetails.getUsername());
+        person.setPassword(personDetails.getPassword());
+        person.setFirstname(personDetails.getFirstname());
+        person.setLastname(personDetails.getLastname());
+        person.setCity(personDetails.getCity());
+        person.setDateOfBirth(personDetails.getDateOfBirth());
 
-    return personRepository.save(person);
-}
+        return personRepository.save(person);
+    }
+
+    @Service
+    public class CustomUserDetailsService implements UserDetailsService {
+
+        @Autowired
+        private PersonRepository personRepository;
+
+        @Override
+        public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+
+            Person person = personRepository.findByUsername(username);
+
+            if (person == null) {
+                throw new UsernameNotFoundException("User not found");
+            }
+
+            return new org.springframework.security.core.userdetails.User(
+                    person.getUsername(),
+                    person.getPassword(),
+                    List.of(new SimpleGrantedAuthority(person.getRole().getName())));
+        }
+    }
+
+    public List<Person> getPersonsByCity(String city) {
+        return personRepository.findByCityContainingIgnoreCase(city);
+    }
 }

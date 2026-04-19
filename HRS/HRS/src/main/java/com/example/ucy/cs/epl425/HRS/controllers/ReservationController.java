@@ -88,22 +88,22 @@ public class ReservationController {
 
     @DeleteMapping("/reservations")
     public ResponseEntity<Object> deleteAllReservations() {
-    try {
-    List<Reservation> reservations;
+        try {
+            List<Reservation> reservations;
 
-    reservations = reservationService.getAllReservations();
-    if (reservations.isEmpty()) {
-    return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-    }
+            reservations = reservationService.getAllReservations();
+            if (reservations.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            }
 
-    for (Reservation r : reservations) {
-    long id = r.getReservationId();
-    reservationService.deleteReservationById(id);
-    }
+            for (Reservation r : reservations) {
+                long id = r.getId();
+                reservationService.deleteReservationById(id);
+            }
 
-    } catch (Exception e) {
-    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-    }
-    return ResponseEntity.status(HttpStatus.OK).body("All persons deletedsuccessfully!");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+        return ResponseEntity.status(HttpStatus.OK).body("All persons deletedsuccessfully!");
     }
 }

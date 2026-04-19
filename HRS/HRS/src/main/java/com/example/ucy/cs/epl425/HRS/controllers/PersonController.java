@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
@@ -28,15 +29,24 @@ public class PersonController {
     RoleService roleService;
 
     @GetMapping("/persons")
-    public ResponseEntity<List<Person>> getAllPersons() {
+    public ResponseEntity<List<Person>> getAllPersons(
+            @RequestParam(required = false) String city) {
+
         try {
             List<Person> persons;
 
-            persons = personService.getAllPersons();
+            if (city != null && !city.isEmpty()) {
+                persons = personService.getPersonsByCity(city);
+            } else {
+                persons = personService.getAllPersons();
+            }
+
             if (persons.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
             }
-            return ResponseEntity.status(HttpStatus.OK).body(persons);
+
+            return ResponseEntity.ok(persons);
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

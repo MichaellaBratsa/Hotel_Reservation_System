@@ -42,11 +42,11 @@ public class Reservation {
     public Reservation() {
     }
 
-    public long getReservationId() {
+    public long getId() {
         return this.id;
     }
 
-    public Person getPerson(){
+    public Person getPerson() {
         return person;
     }
 
@@ -62,7 +62,7 @@ public class Reservation {
         return this.valid;
     }
 
-    public void setPerson(Person person){
+    public void setPerson(Person person) {
         this.person = person;
     }
 
