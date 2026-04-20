@@ -1,5 +1,6 @@
 package com.example.ucy.cs.epl425.HRS.entities;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -24,15 +25,12 @@ public class Reservation {
     @JoinColumn(name = "person_id")
     private Person person;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date startDate;
-
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date endDate;
+    private LocalDate startDate;
+    private LocalDate endDate;
 
     private boolean valid;
 
-    public Reservation(Person person, Date startDate, Date endDate, boolean valid) {
+    public Reservation(Person person, LocalDate startDate, LocalDate endDate, boolean valid) {
         this.person = person;
         this.startDate = startDate;
         this.endDate = endDate;
@@ -50,11 +48,11 @@ public class Reservation {
         return person;
     }
 
-    public Date getStartDate() {
+    public LocalDate getStartDate() {
         return this.startDate;
     }
 
-    public Date getEndDate() {
+    public LocalDate getEndDate() {
         return this.endDate;
     }
 
@@ -66,11 +64,11 @@ public class Reservation {
         this.person = person;
     }
 
-    public void setStartDate(Date date) {
+    public void setStartDate(LocalDate date) {
         this.startDate = date;
     }
 
-    public void setEndDate(Date date) {
+    public void setEndDate(LocalDate date) {
         this.endDate = date;
     }
 

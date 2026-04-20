@@ -1,8 +1,10 @@
 package com.example.ucy.cs.epl425.HRS.controllers;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,17 +30,40 @@ public class ReservationController {
     ReservationService reservationService;
 
     @GetMapping("/reservations")
-    public ResponseEntity<List<Reservation>> getAllReservations() {
+    public ResponseEntity<List<Reservation>> getReservations(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+
+            @RequestParam(required = false) Boolean valid) {
+
         try {
             List<Reservation> reservations;
 
-            reservations = reservationService.getAllReservations();
-            if (reservations.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            if (startDate != null && endDate != null && valid != null) {
+                reservations = reservationService
+                        .findByDateRangeAndValid(startDate, endDate, valid);
+
+            } else if (startDate != null && endDate != null) {
+                reservations = reservationService
+                        .findByDateRange(startDate, endDate);
+
+            } else if (valid != null) {
+                reservations = reservationService
+                        .findByValid(valid);
+
+            } else {
+                reservations = reservationService.getAllReservations();
             }
-            return ResponseEntity.status(HttpStatus.OK).body(reservations);
+
+            if (reservations.isEmpty()) {
+                return ResponseEntity.noContent().build();
+            }
+
+            return ResponseEntity.ok(reservations);
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.internalServerError().build();
         }
     }
 

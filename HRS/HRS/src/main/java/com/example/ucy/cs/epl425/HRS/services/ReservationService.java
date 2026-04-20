@@ -1,5 +1,6 @@
 package com.example.ucy.cs.epl425.HRS.services;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +46,6 @@ public class ReservationService {
         reservation.setStartDate(reservationDetails.getStartDate());
         reservation.setEndDate(reservationDetails.getEndDate());
         reservation.setValid(reservationDetails.isValid());
-        
 
         return reservationRepository.save(reservation);
     }
@@ -56,6 +56,23 @@ public class ReservationService {
 
     public List<Reservation> getAllReservations() {
         return reservationRepository.findAll();
+    }
+
+    public List<Reservation> findByValid(Boolean valid) {
+        return reservationRepository.findByValid(valid);
+    }
+
+    public List<Reservation> findByDateRange(LocalDate startDate, LocalDate endDate) {
+        return reservationRepository
+                .findByStartDateGreaterThanEqualAndEndDateLessThanEqual(startDate, endDate);
+    }
+
+    public List<Reservation> findByDateRangeAndValid(
+            LocalDate startDate, LocalDate endDate, Boolean valid) {
+
+        return reservationRepository
+                .findByStartDateGreaterThanEqualAndEndDateLessThanEqualAndValid(
+                        startDate, endDate, valid);
     }
 
 }
