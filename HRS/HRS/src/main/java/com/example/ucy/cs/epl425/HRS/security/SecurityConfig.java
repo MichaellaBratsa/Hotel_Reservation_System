@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/persons/**").hasAuthority("MANAGER")
 
                         // RESERVATIONS
-                        .requestMatchers(HttpMethod.GET, "/api/reservations").hasAuthority("MANAGER")
+                        // .requestMatchers(HttpMethod.GET, "/api/reservations").hasAuthority("MANAGER")
                         .requestMatchers(HttpMethod.DELETE, "/api/reservations/**").hasAuthority("MANAGER")
 
                         // GUEST + MANAGER (authenticated users)

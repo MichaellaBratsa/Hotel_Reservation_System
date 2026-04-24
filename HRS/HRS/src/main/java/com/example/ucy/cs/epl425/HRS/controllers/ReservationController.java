@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
 import com.example.ucy.cs.epl425.HRS.entities.Reservation;
+import com.example.ucy.cs.epl425.HRS.services.PersonService;
 import com.example.ucy.cs.epl425.HRS.services.ReservationService;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,34 +32,39 @@ public class ReservationController {
     @Autowired
     ReservationService reservationService;
 
+    @Autowired
+    PersonService personService;
+
     @GetMapping("/reservations")
     public ResponseEntity<List<Reservation>> getReservations(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
-
             @RequestParam(required = false) Boolean valid) {
 
         try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+
+            boolean isManager = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("MANAGER"));
+
             List<Reservation> reservations;
 
-            if (startDate != null && endDate != null && valid != null) {
-                reservations = reservationService
-                        .findByDateRangeAndValid(startDate, endDate, valid);
-
-            } else if (startDate != null && endDate != null) {
-                reservations = reservationService
-                        .findByDateRange(startDate, endDate);
-
-            } else if (valid != null) {
-                reservations = reservationService
-                        .findByValid(valid);
-
+            if (isManager) {
+                if (startDate != null && endDate != null && valid != null) {
+                    reservations = reservationService.findByDateRangeAndValid(startDate, endDate, valid);
+                } else if (startDate != null && endDate != null) {
+                    reservations = reservationService.findByDateRange(startDate, endDate);
+                } else if (valid != null) {
+                    reservations = reservationService.findByValid(valid);
+                } else {
+                    reservations = reservationService.getAllReservations();
+                }
             } else {
-                reservations = reservationService.getAllReservations();
+                reservations = reservationService.findByPerson(username);
             }
 
-            if (reservations.isEmpty()) {
+            if (reservations == null || reservations.isEmpty()) {
                 return ResponseEntity.noContent().build();
             }
 
@@ -68,13 +76,25 @@ public class ReservationController {
     }
 
     @PostMapping("/reservations/persons/{pid}")
-    public ResponseEntity<?> createReservation(@PathVariable Long pid, @RequestBody Reservation reservation) {
+    public ResponseEntity<?> createReservation(@PathVariable Long pid,
+            @RequestBody Reservation reservation,
+            Authentication authentication) {
         try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+
+            Person currentUser = personService.findByPerson(username);
+
+            boolean isManager = currentUser.getRole().getName().equals("MANAGER");
+            if (!isManager && !currentUser.getId().equals(pid)) {
+                return new ResponseEntity<>("You can only create reservations for yourself.",
+                        HttpStatus.FORBIDDEN);
+            }
+
             Reservation saved = reservationService.createReservation(reservation, pid);
-            return new ResponseEntity<>(saved, HttpStatus.OK);
+            return new ResponseEntity<>(saved, HttpStatus.CREATED);
         } catch (Exception e) {
-            return new ResponseEntity<>("Wrong " + e.getMessage() + " | Reason: " + e.getCause(),
-                    HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

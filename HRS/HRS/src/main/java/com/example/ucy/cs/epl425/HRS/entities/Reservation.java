@@ -1,9 +1,6 @@
 package com.example.ucy.cs.epl425.HRS.entities;
 
 import java.time.LocalDate;
-import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

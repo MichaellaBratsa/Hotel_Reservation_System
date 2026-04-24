@@ -75,4 +75,8 @@ public class ReservationService {
                         startDate, endDate, valid);
     }
 
+    public List<Reservation> findByPerson(String username) {
+        return reservationRepository.findByPersonUsername(username);
+    }
+
 }
