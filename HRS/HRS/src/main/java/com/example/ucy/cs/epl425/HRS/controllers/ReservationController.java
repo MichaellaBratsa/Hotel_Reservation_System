@@ -77,15 +77,16 @@ public class ReservationController {
 
     @PostMapping("/reservations/persons/{pid}")
     public ResponseEntity<?> createReservation(@PathVariable Long pid,
-            @RequestBody Reservation reservation,
-            Authentication authentication) {
+            @RequestBody Reservation reservation) { 
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             String username = auth.getName();
 
-            Person currentUser = personService.findByPerson(username);
+            Person currentUser = personService.findByPerson(username); 
 
-            boolean isManager = currentUser.getRole().getName().equals("MANAGER");
+            boolean isManager = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("MANAGER"));
+
             if (!isManager && !currentUser.getId().equals(pid)) {
                 return new ResponseEntity<>("You can only create reservations for yourself.",
                         HttpStatus.FORBIDDEN);
@@ -93,6 +94,7 @@ public class ReservationController {
 
             Reservation saved = reservationService.createReservation(reservation, pid);
             return new ResponseEntity<>(saved, HttpStatus.CREATED);
+
         } catch (Exception e) {
             return new ResponseEntity<>("Error: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }

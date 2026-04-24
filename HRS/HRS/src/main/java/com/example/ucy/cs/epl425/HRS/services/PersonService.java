@@ -12,8 +12,10 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
+import com.example.ucy.cs.epl425.HRS.entities.Reservation;
 import com.example.ucy.cs.epl425.HRS.entities.Role;
 import com.example.ucy.cs.epl425.HRS.repositories.PersonRepository;
+import com.example.ucy.cs.epl425.HRS.repositories.ReservationRepository;
 import com.example.ucy.cs.epl425.HRS.repositories.RoleRepository;
 
 @Service
@@ -21,6 +23,8 @@ public class PersonService {
 
     @Autowired
     PersonRepository personRepository;
+    @Autowired
+    ReservationRepository reservationRepository;
     @Autowired
     RoleRepository roleRepository;
 
@@ -99,5 +103,9 @@ public class PersonService {
 
     public List<Person> getPersonsByCity(String city) {
         return personRepository.findByCityContainingIgnoreCase(city);
+    }
+
+    public Person findByPerson(String username) {
+        return personRepository.findByUsername(username);
     }
 }

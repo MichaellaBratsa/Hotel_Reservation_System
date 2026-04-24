@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.ucy.cs.epl425.HRS.entities.Person;
 import com.example.ucy.cs.epl425.HRS.services.PersonService;
+import com.example.ucy.cs.epl425.HRS.services.ReservationService;
 import com.example.ucy.cs.epl425.HRS.services.RoleService;
 
 @RestController
@@ -27,12 +30,22 @@ public class PersonController {
     PersonService personService;
     @Autowired
     RoleService roleService;
+    @Autowired
+    ReservationService reservationService;
 
     @GetMapping("/persons")
     public ResponseEntity<List<Person>> getAllPersons(
             @RequestParam(required = false) String city) {
 
         try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+            boolean isManager = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("MANAGER"));
+
+            if (!isManager) {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
             List<Person> persons;
 
             if (city != null && !city.isEmpty()) {
@@ -96,11 +109,21 @@ public class PersonController {
     }
 
     @PostMapping("/persons/roleid/{rid}")
-    public ResponseEntity<Person> createPerson(@PathVariable Long rid,
-            @RequestBody Person person) {
+    public ResponseEntity<?> createPerson(@PathVariable Long rid, @RequestBody Person person) {
+
         try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+            boolean isManager = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("MANAGER"));
+
+            if (!isManager) {
+                return new ResponseEntity<>("You do not have permission. Only managers can create persons.",
+                        HttpStatus.FORBIDDEN);
+            }
             Person saved = personService.createPerson(person, rid);
             return new ResponseEntity<>(saved, HttpStatus.OK);
+
         } catch (Exception e) {
             e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
